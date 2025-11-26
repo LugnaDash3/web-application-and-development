@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter</title>
+  <style>
+    body 
+    {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f9;
+      color: #333;
+    }
+    header
+    {
+      background: #4CAF50;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    main 
+    {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    section 
+    {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h2 
+    {
+      color: #4CAF50;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    label 
+    {
+      display: block;
+      margin-top: 10px;
+    }
+    input 
+    {
+      width: 90%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .result 
+    {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #222;
+    }
+    footer 
+    {
+      text-align: center;
+      background: #333;
+      color: white;
+      padding: 15px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Unit Converter</h1>
+    <p>Performed in Trident Acadamy Of Technology</p>
+  </header>
+
+  <main>
+    <!-- Temperature Section -->
+    <section>
+      <h2>Temperature Converter</h2>
+      <label for="celsius">Celsius to Fahrenheit:</label>
+      <input type="number" id="celsius" oninput="convertTemp('CtoF')">
+      <div class="result" id="fahrenheitResult"></div>
+
+      <label for="fahrenheit">Fahrenheit to Celsius:</label>
+      <input type="number" id="fahrenheit" oninput="convertTemp('FtoC')">
+      <div class="result" id="celsiusResult"></div>
+    </section>
+
+    <!-- Weight Section -->
+    <section>
+      <h2>Weight Converter</h2>
+      <label for="kg">Kilograms to Pounds:</label>
+      <input type="number" id="kg" oninput="convertWeight('KgToLb')">
+      <div class="result" id="poundsResult"></div>
+
+      <label for="lb">Pounds to Kilograms:</label>
+      <input type="number" id="lb" oninput="convertWeight('LbToKg')">
+      <div class="result" id="kgResult"></div>
+    </section>
+
+    <!-- Distance Section -->
+    <section>
+      <h2>Distance Converter</h2>
+      <label for="km">Kilometers to Miles:</label>
+      <input type="number" id="km" oninput="convertDistance('KmToMi')">
+      <div class="result" id="milesResult"></div>
+
+      <label for="mi">Miles to Kilometers:</label>
+      <input type="number" id="mi" oninput="convertDistance('MiToKm')">
+      <div class="result" id="kmResult"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Unit Converter | 2401289052 - (Trident Academy Of Technology : CSE-A) [LUGNA DASH]</p>
+  </footer>
+
+  <script>
+    function convertTemp(type) 
+    {
+      let c = document.getElementById("celsius").value;
+      let f = document.getElementById("fahrenheit").value;
+
+      if (type === "CtoF" && c !== "")
+       {
+        let result = (c * 9/5) + 32;
+        document.getElementById("fahrenheitResult").innerText = `${result.toFixed(2)} °F`;
+      }
+      if (type === "FtoC" && f !== "") 
+      {
+        let result = (f - 32) * 5/9;
+        document.getElementById("celsiusResult").innerText = `${result.toFixed(2)} °C`;
+      }
+    }
+    function convertWeight(type) 
+    {
+      let kg = document.getElementById("kg").value;
+      let lb = document.getElementById("lb").value;
+
+      if (type === "KgToLb" && kg !== "")
+      {
+        let result = kg * 2.20462;
+        document.getElementById("poundsResult").innerText = `${result.toFixed(2)} lbs`;
+      }
+      if (type === "LbToKg" && lb !== "") 
+      {
+        let result = lb / 2.20462;
+        document.getElementById("kgResult").innerText = `${result.toFixed(2)} kg`;
+      }
+    }
+    function convertDistance(type)
+     {
+      let km = document.getElementById("km").value;
+      let mi = document.getElementById("mi").value;
+
+      if (type === "KmToMi" && km !== "") 
+      {
+        let result = km * 0.621371;
+        document.getElementById("milesResult").innerText = `${result.toFixed(2)} miles`;
+      }
+      if (type === "MiToKm" && mi !== "") 
+      {
+        let result = mi / 0.621371;
+        document.getElementById("kmResult").innerText = `${result.toFixed(2)} km`;
+      }
+    }
+  </script>
+</body>
+</html>
