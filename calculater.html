@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Interest Calculator</title>
+  <style>
+    :root{
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background:linear-gradient(180deg,#071024 0%, #07132a 100%); color:#e6eef8; margin:0; padding:24px;}
+    .wrap{max-width:920px;margin:24px auto;padding:24px;background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:6px 0 18px;color:var(--muted);font-size:0.95rem}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    @media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--glass);padding:18px;border-radius:10px}
+
+    label{display:block;font-size:0.9rem;margin-bottom:6px;color:#dbeafe}
+    input[type="number"], select, .range-wrap input[type="range"], input[type="text"]{width:100%;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;font-size:1rem}
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+
+    .controls{display:flex;gap:10px;margin-top:12px}
+    button{border:0;padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#041025}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .btn-danger{background:var(--danger);color:white}
+
+    .result{margin-top:12px;padding:12px;border-radius:8px;background:linear-gradient(180deg, rgba(59,130,246,0.06), rgba(16,185,129,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .result .big{font-size:1.5rem;font-weight:700}
+    .muted{color:var(--muted);font-size:0.9rem}
+
+    .history{margin-top:14px;max-height:240px;overflow:auto;padding:10px;border-radius:8px;border:1px dashed rgba(255,255,255,0.03)}
+    .history-item{display:flex;justify-content:space-between;gap:10px;padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);margin-bottom:8px}
+    .small{font-size:0.85rem}
+
+    .error{color:var(--danger);font-weight:600;margin-top:8px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:0.85rem; text-align:center; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);}
+
+    .range-row{display:flex;align-items:center;gap:12px}
+    .range-row .value{min-width:72px;text-align:right}
+
+    /* Accessibility focus */
+    input:focus, button:focus{outline:3px solid rgba(59,130,246,0.18);outline-offset:3px}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path d="M12 2v20" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M4 12h16" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <div>
+        <h1>Simple Interest Calculator</h1>
+        <p class="lead">Enter Principal, Rate and Time to calculate simple interest and total amount. Built with accessibility and validation in mind.</p>
+      </div>
+    </header>
+
+    <div class="grid" aria-live="polite">
+      <section class="card" aria-labelledby="calcHeading">
+        <h2 id="calcHeading" style="margin-top:0">Calculator</h2>
+
+        <form id="siForm" novalidate>
+          <div class="row">
+            <div>
+              <label for="principal">Principal (₹)</label>
+              <input type="number" id="principal" name="principal" min="0" step="0.01" placeholder="e.g. 50000" required>
+            </div>
+            <div>
+              <label for="time">Time (years)</label>
+              <input type="number" id="time" name="time" min="0" step="0.01" placeholder="e.g. 2.5" required>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label for="rateInput">Rate of Interest (%)</label>
+            <div class="range-wrap">
+              <div class="range-row">
+                <input type="range" id="rateRange" min="0" max="100" step="0.1" value="7.5">
+                <input type="number" id="rateInput" name="rate" min="0" max="100" step="0.1" value="7.5" aria-label="rate percent">
+                <div class="value muted">% per annum</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button type="button" id="calcBtn" class="btn-primary">Calculate</button>
+            <button type="button" id="clearBtn" class="btn-ghost">Clear</button>
+            <button type="button" id="saveBtn" class="btn-ghost">Save to history</button>
+            <button type="button" id="exportBtn" class="btn-ghost">Export CSV</button>
+          </div>
+
+          <div id="error" class="error" role="alert" aria-live="assertive" style="display:none"></div>
+
+        </form>
+
+        <div id="output" class="result" style="display:none" aria-hidden="true">
+          <div class="muted">Interest</div>
+          <div class="big" id="interestAmt">₹0.00</div>
+          <div class="muted">Total Amount</div>
+          <div class="big" id="totalAmt">₹0.00</div>
+          <div class="muted small" id="breakdown"></div>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="historyHeading">
+        <h2 id="historyHeading">History & Tools</h2>
+        <p class="muted">Your last calculations are saved locally (browser storage). You can clear history anytime.</p>
+
+        <div style="margin-top:10px">
+          <button id="clearHistory" class="btn-danger" style="width:100%">Clear History</button>
+        </div>
+
+        <div class="history" id="historyList" aria-live="polite" aria-atomic="false" style="margin-top:12px">
+          <!-- history items -->
+        </div>
+
+        <footer>
+          Tip: You can change the time to months by entering fractional years (e.g. 6 months = 0.5 years).
+        </footer>
+      </aside>
+    </div>
+
+    <footer>
+      <P> @ COPYRIGHT - 2025 : LUGNA DASH - 2401289052 - CSE(A) -  TRIDENT ACADEMY OF TECHNOLOGY .</P>
+    </footer>
+
+  </div>
+
+  <script>
+    // Utilities
+    const D = (sel) => document.querySelector(sel);
+    const fmt = (v) => new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',maximumFractionDigits:2}).format(v);
+
+    // Elements
+    const principalEl = D('#principal');
+    const timeEl = D('#time');
+    const rateRange = D('#rateRange');
+    const rateInput = D('#rateInput');
+    const calcBtn = D('#calcBtn');
+    const clearBtn = D('#clearBtn');
+    const saveBtn = D('#saveBtn');
+    const exportBtn = D('#exportBtn');
+    const errorEl = D('#error');
+    const output = D('#output');
+    const interestAmt = D('#interestAmt');
+    const totalAmt = D('#totalAmt');
+    const breakdown = D('#breakdown');
+    const historyList = D('#historyList');
+    const clearHistoryBtn = D('#clearHistory');
+
+    // sync range and number input
+    rateRange.addEventListener('input', e => rateInput.value = parseFloat(e.target.value).toFixed(1));
+    rateInput.addEventListener('input', e => {
+      let v = parseFloat(e.target.value);
+      if (isNaN(v)) return;
+      if (v < parseFloat(rateRange.min)) v = rateRange.min;
+      if (v > parseFloat(rateRange.max)) v = rateRange.max;
+      rateRange.value = v;
+      rateInput.value = parseFloat(v).toFixed(1);
+    });
+
+    function validate(principal, rate, time){
+      const errs = [];
+      if (!isFinite(principal) || principal <= 0) errs.push('Principal must be a number > 0.');
+      if (!isFinite(rate) || rate < 0) errs.push('Rate must be a non-negative number.');
+      if (!isFinite(time) || time <= 0) errs.push('Time must be a number > 0 (in years).');
+      return errs;
+    }
+
+    function calculate(principal, rate, time){
+      // Simple Interest: P * R * T / 100
+      const SI = principal * rate * time / 100;
+      const total = principal + SI;
+      return {si:SI, total};
+    }
+
+    function showError(msgs){
+      errorEl.style.display = 'block';
+      errorEl.textContent = msgs.join(' ');
+      output.style.display = 'none';
+      output.setAttribute('aria-hidden','true');
+    }
+    function clearError(){
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+    }
+
+    function showResult(res, p, r, t){
+      interestAmt.textContent = fmt(res.si);
+      totalAmt.textContent = fmt(res.total);
+      breakdown.textContent = `P = ${fmt(p)} · R = ${r}% · T = ${t} year(s)`;
+      output.style.display = 'block';
+      output.setAttribute('aria-hidden','false');
+    }
+
+    function readInputs(){
+      const p = parseFloat(principalEl.value);
+      const r = parseFloat(rateInput.value);
+      const t = parseFloat(timeEl.value);
+      return {p,r,t};
+    }
+
+    function saveToHistory(record){
+      const hist = JSON.parse(localStorage.getItem('si_history')||'[]');
+      hist.unshift(record);
+      if (hist.length>20) hist.pop();
+      localStorage.setItem('si_history', JSON.stringify(hist));
+      renderHistory();
+    }
+
+    function renderHistory(){
+      const hist = JSON.parse(localStorage.getItem('si_history')||'[]');
+      historyList.innerHTML = '';
+      if(hist.length===0){ historyList.innerHTML = '<div class="muted small">No history yet.</div>'; return; }
+      hist.forEach((h,idx)=>{
+        const el = document.createElement('div'); el.className='history-item';
+        el.innerHTML = `<div>
+          <div class="small">${new Date(h.ts).toLocaleString()}</div>
+          <div class="small muted">P ${fmt(h.p)} · R ${h.r}% · T ${h.t}y</div>
+        </div>
+        <div style="text-align:right">
+          <div>${fmt(h.si)}</div>
+          <div class="muted small">Total ${fmt(h.total)}</div>
+          <button data-idx="${idx}" class="btn-ghost" style="margin-top:6px">Load</button>
+        </div>`;
+        historyList.appendChild(el);
+      });
+      // attach load handlers
+      historyList.querySelectorAll('button[data-idx]').forEach(btn=>btn.addEventListener('click', e=>{
+        const i = parseInt(e.currentTarget.getAttribute('data-idx'));
+        const hist = JSON.parse(localStorage.getItem('si_history')||'[]');
+        const item = hist[i];
+        if(item){
+          principalEl.value = item.p; timeEl.value = item.t; rateInput.value = item.r; rateRange.value = item.r;
+          const res = {si:item.si, total:item.total};
+          showResult(res,item.p,item.r,item.t);
+        }
+      }))
+    }
+
+    function exportCSV(){
+      const hist = JSON.parse(localStorage.getItem('si_history')||'[]');
+      if(hist.length===0){ alert('No history to export.'); return; }
+      const rows = [['timestamp','principal','rate','time_years','interest','total']];
+      hist.forEach(h=>rows.push([new Date(h.ts).toISOString(),h.p,h.r,h.t,h.si,h.total]));
+      const csv = rows.map(r=>r.join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'si_history.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // event handlers
+    calcBtn.addEventListener('click', ()=>{
+      clearError();
+      const {p,r,t} = readInputs();
+      const errs = validate(p,r,t);
+      if(errs.length){ showError(errs); return; }
+      const res = calculate(p,r,t);
+      showResult(res,p,r,t);
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      principalEl.value = ''; timeEl.value=''; rateInput.value = 7.5; rateRange.value = 7.5; clearError(); output.style.display='none'; output.setAttribute('aria-hidden','true');
+    });
+
+    saveBtn.addEventListener('click', ()=>{
+      clearError();
+      const {p,r,t} = readInputs();
+      const errs = validate(p,r,t);
+      if(errs.length){ showError(errs); return; }
+      const res = calculate(p,r,t);
+      const rec = {ts:Date.now(), p, r, t, si:res.si, total:res.total};
+      saveToHistory(rec);
+      // give feedback
+      saveBtn.textContent = 'Saved ✓'; setTimeout(()=>saveBtn.textContent='Save to history',1200);
+    });
+
+    exportBtn.addEventListener('click', exportCSV);
+
+    clearHistoryBtn.addEventListener('click', ()=>{
+      if(confirm('Clear all saved history?')){ localStorage.removeItem('si_history'); renderHistory(); }
+    });
+
+    // quick live-calc when pressing Enter inside form
+    document.getElementById('siForm').addEventListener('submit', (ev)=>{ ev.preventDefault(); calcBtn.click(); });
+
+    // keyboard accessibility: allow Enter on rate number to update range
+    rateInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ rateRange.value = rateInput.value; }});
+
+    // On load, render history
+    renderHistory();
+
+    // basic input-presets for demo
+    (function seedDemo(){
+      if(!localStorage.getItem('si_history')){
+        const demo = [{ts:Date.now()-86400000, p:50000, r:7.5, t:1, si:50000*7.5*1/100, total:50000+50000*7.5*1/100}];
+        localStorage.setItem('si_history', JSON.stringify(demo));
+        renderHistory();
+      }
+    })();
+  </script>
+</body>
+</html>
